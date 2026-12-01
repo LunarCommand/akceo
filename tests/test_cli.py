@@ -44,15 +44,15 @@ def unpacked(page: str) -> str:
 def test_builds_the_demo_deck_self_contained(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
     out = tmp_path / "demo.html"
     assert main(["build", str(DEMO / "deck.md"), "-o", str(out)]) == 0
-    assert re.fullmatch(rf"wrote {re.escape(str(out))} \(\d+ KB, 8 slides\)\n", capsys.readouterr().out)
+    assert re.fullmatch(rf"wrote {re.escape(str(out))} \(\d+ KB, 14 slides\)\n", capsys.readouterr().out)
 
     page = out.read_text()
-    assert page.count('<section class="slide') == 8
+    assert page.count('<section class="slide') == 14
     assert "__SLIDES__" not in page
     assert "data:image/svg+xml;base64," in page
     assert page.count(CSP) == 1
     assert page.index(CSP) < page.index("<style>")
-    assert page.count('<div class="diagram bare"') == 1
+    assert page.count('<div class="diagram bare"') == 2
     assert len(PACKED.findall(page)) == 1
     assert page.count("/*! Mermaid ") == 1
     links = OUTSIDE_LINK.findall(page)
@@ -288,12 +288,12 @@ def test_check_reports_without_writing(tmp_path: Path, capsys: pytest.CaptureFix
     shutil.copytree(DEMO, tmp_path / "demo", ignore=shutil.ignore_patterns("*.html"))
     deck = tmp_path / "demo" / "deck.md"
     assert main(["check", str(deck)]) == 0
-    assert capsys.readouterr().out == f"ok: {deck} (8 slides)\n"
+    assert capsys.readouterr().out == f"ok: {deck} (14 slides)\n"
     assert not (tmp_path / "demo" / "deck.html").exists()
 
-    (tmp_path / "demo" / "flow.mmd").write_text("flowchrt TD\n")
+    (tmp_path / "demo" / "loop.mmd").write_text("flowchrt TD\n")
     assert main(["check", str(deck)]) == 1
-    assert "flow.mmd:1: Mermaid doesn't recognise the diagram type" in capsys.readouterr().err
+    assert "loop.mmd:1: Mermaid doesn't recognise the diagram type" in capsys.readouterr().err
     assert not (tmp_path / "demo" / "deck.html").exists()
 
 

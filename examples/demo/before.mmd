@@ -1,0 +1,20 @@
+---
+config:
+  themeVariables:
+    fontSize: 26px
+  flowchart:
+    wrappingWidth: 340
+---
+%% Making a deck, before and after. The loop on the left is the joke.
+flowchart LR
+  subgraph before["The old way"]
+    direction TB
+    open["Open the slide app"] --> nudge["Nudge a box"]
+    nudge --> back["Nudge it back"]
+    back --> nudge
+  end
+  subgraph after["With akceo"]
+    direction TB
+    say["Say what you mean"] --> done(["Done"])
+  end
+  before ~~~ after

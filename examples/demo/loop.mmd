@@ -1,0 +1,6 @@
+%% From a request to a built slide. The last node is a screenshot of slide 2 in the paper theme.
+flowchart LR
+  ask["“A deck about our launch”"] --> md["deck.md"]
+  md --> check(["akceo check"])
+  check -- "fix line 12" --> md
+  check -- ok --> slide@{ img: "slide.webp#max=960", label: "deck.html", w: 480, constraint: "on" }

@@ -80,13 +80,20 @@ def _lines(text: str) -> Iterator[tuple[str, bool]]:
 
 def _example() -> str:
     deck = (DEMO / "deck.md").read_text(encoding="utf-8").strip()
-    diagram = (DEMO / "flow.mmd").read_text(encoding="utf-8").strip()
-    return (
-        "## A worked example\n\n"
-        "This is `examples/demo/deck.md` from akceo's repository. It uses every layout. Its diagram, "
-        "`flow.mmd`, follows it, and `flow.svg` is a plain SVG image.\n\n"
-        f"{_fenced(deck, 'markdown')}\n\n{_fenced(diagram, '')}"
+    diagrams = [
+        f"`{name}`:\n\n{_fenced((DEMO / name).read_text(encoding='utf-8').strip(), '')}"
+        for name in demo_diagrams(deck)
+    ]
+    intro = (
+        "This is `examples/demo/deck.md` from akceo's repository, which is also the site at akceo.ai. "
+        "It uses every layout. Its diagrams follow it, in the order its slides use them. `flow.svg` and "
+        "`icon.svg` are plain SVG images, and `source.png` and `slide.webp` are screenshots."
     )
+    return "\n\n".join(["## A worked example", intro, _fenced(deck, "markdown"), *diagrams])
+
+
+def demo_diagrams(deck: str) -> list[str]:
+    return re.findall(r"^image: (\S+\.mmd)$", deck, re.MULTILINE)
 
 
 def _fenced(text: str, language: str) -> str:

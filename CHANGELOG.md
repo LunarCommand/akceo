@@ -53,6 +53,10 @@ All notable changes to this project are documented here. The format follows
 - An error about the deck's `theme:` or `icon:` names that key's line in the config block.
 - `image-max` takes a whole number of at most nine digits 0-9. Other digits, such as full-width
   ones, and longer numbers used to be accepted and now stop the build.
+- The demo deck is rewritten as akceo.ai, the project's site: 14 slides on what akceo does for
+  you, which use every layout and show the features along the way, such as a cropped
+  screenshot, a diagram with a screenshot inside it, and links to slides. Its speaker notes
+  are rewritten to match, and the guide's worked example includes both of its diagrams.
 
 ### Fixed
 
