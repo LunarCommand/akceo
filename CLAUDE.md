@@ -37,8 +37,10 @@ dependencies are Pillow (images) and mini-racer (V8, to check Mermaid diagrams a
   it by hand.
 - `src/akceo/themes/`: built-in themes, one CSS file each. The first-line comment is the
   description `akceo themes` prints.
-- `examples/demo/`: a deck that uses every layout, its speaker notes, and `deck.html`, the deck
-  built. The end-to-end test builds the deck.
+- `examples/demo/`: the deck that is the akceo.ai site, written for people, which uses every
+  layout and shows every feature along the way. With it are its speaker notes and `deck.html`,
+  the deck built. The end-to-end test builds the deck, and the guide includes it as the worked
+  example.
 - `docs/`: `agent/` (the guide's own parts: what akceo is and the commands, and deck recipes),
   `syntax.md` (format reference), `speaker-notes.md` (notes setup), `how-it-works.md`
   (design, with Mermaid diagrams), `branding.md`, `RELEASING.md` (how a tag becomes a PyPI

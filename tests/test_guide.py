@@ -32,6 +32,15 @@ def test_the_guide_holds_the_syntax_reference_and_the_demo_deck():
     assert (ROOT / "examples" / "demo" / "deck.md").read_text(encoding="utf-8").strip() in guide
 
 
+def test_the_guide_holds_each_diagram_the_demo_uses(generator: Any):
+    guide = GUIDE.read_text(encoding="utf-8")
+    demo = ROOT / "examples" / "demo"
+    names = generator.demo_diagrams((demo / "deck.md").read_text(encoding="utf-8"))
+    assert sorted(names) == sorted(path.name for path in demo.glob("*.mmd"))
+    for name in names:
+        assert (demo / name).read_text(encoding="utf-8").strip() in guide
+
+
 def test_headings_in_code_fences_stay_as_written(generator: Any):
     text = (
         "# Title\n\n```markdown\n# My Talk\n## Agenda\n```\n\n"

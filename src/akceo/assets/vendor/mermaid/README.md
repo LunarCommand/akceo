@@ -54,5 +54,5 @@ as it was. It stops, and writes nothing, when:
 Then run the full test suite: `tests/test_mermaid.py` runs the real parser, so a Mermaid release
 that no longer works with the stand-ins in `assets/mermaid-shims.js` fails there. The test that
 checks the committed `examples/demo/deck.html` fails too, until you rebuild it with
-`akceo build examples/demo/deck.md`. Look at its diagram slide, since drawing isn't covered by
+`akceo build examples/demo/deck.md`. Look at its diagram slides, since drawing isn't covered by
 the tests.
