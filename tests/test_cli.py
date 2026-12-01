@@ -6,7 +6,7 @@ import zlib
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 from akceo import cli, render
 from akceo.cli import main
@@ -29,6 +29,10 @@ CSP = (
 )
 PACKED = re.compile(r'(<script type="application/octet-stream" id="mermaid-packed">)([^<]*)(</script>)')
 OUTSIDE_LOAD = re.compile(r"""(src|href)=["']?(https?:|//)|(url\(|@import\s*(url\()?)["']?(https?:|//)""")
+RASTER = re.compile(r"(data:image/(?:png|jpeg|webp);base64,)([A-Za-z0-9+/=]+)")
+# How far two encodes of the same picture may differ, as the mean difference per channel out of
+# 255. A different picture, or the same one cropped differently, differs by far more.
+ENCODER_NOISE = 2.5
 
 
 def without_allowed_links(page: str) -> str:
@@ -39,6 +43,19 @@ def unpacked(page: str) -> str:
     """The page with Mermaid unpacked in place. The packed bytes depend on the zlib that deflated
     them, while what they unpack to doesn't."""
     return PACKED.sub(lambda m: m[1] + zlib.decompress(base64.b64decode(m[2])).decode() + m[3], page)
+
+
+def without_images(page: str) -> tuple[str, list[Image.Image]]:
+    """The page with its PNG, JPEG and WebP images taken out, and those images. Their encoders,
+    such as zlib-ng and libwebp, can give different bytes for the same picture on another CPU."""
+    images: list[Image.Image] = []
+    for m in RASTER.finditer(page):
+        images.append(Image.open(io.BytesIO(base64.b64decode(m[2]))))
+    return RASTER.sub(r"\1", page), images
+
+
+def mean_difference(a: Image.Image, b: Image.Image) -> float:
+    return sum(ImageStat.Stat(ImageChops.difference(a.convert("RGBA"), b.convert("RGBA"))).mean) / 4
 
 
 def test_builds_the_demo_deck_self_contained(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
@@ -66,9 +83,16 @@ def test_the_committed_demo_build_is_current(tmp_path: Path):
     out = tmp_path / "demo.html"
     assert main(["build", str(DEMO / "deck.md"), "-o", str(out)]) == 0
     committed = DEMO / "deck.html"
+    stale = "examples/demo/deck.html is out of date: uv run akceo build examples/demo/deck.md"
+    assert committed.is_file(), stale
+    built, built_images = without_images(unpacked(out.read_text()))
+    kept, kept_images = without_images(unpacked(committed.read_text()))
     # Compared without assert ==, whose diff of a page this size would swamp the message.
-    if not committed.is_file() or unpacked(out.read_text()) != unpacked(committed.read_text()):
-        pytest.fail("examples/demo/deck.html is out of date: uv run akceo build examples/demo/deck.md")
+    if built != kept or len(built_images) != len(kept_images):
+        pytest.fail(stale)
+    for number, (image, kept_image) in enumerate(zip(built_images, kept_images, strict=True), 1):
+        if image.size != kept_image.size or mean_difference(image, kept_image) > ENCODER_NOISE:
+            pytest.fail(f"{stale} (image {number} of {len(kept_images)}, {kept_image.format}, differs)")
 
 
 def test_default_output_sits_next_to_the_deck(tmp_path: Path):
