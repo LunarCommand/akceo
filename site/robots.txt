@@ -1,0 +1,3 @@
+# For agents: https://akceo.ai/llms.txt
+User-agent: *
+Allow: /

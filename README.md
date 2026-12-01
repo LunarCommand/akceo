@@ -81,9 +81,9 @@ A click while text is selected doesn't change slides, so you can copy text from 
 The address bar shows the current slide as `#N`, so `deck.html#4` opens on slide 4 and a reload
 stays on the slide you were on.
 
-`examples/demo/deck.md` uses every layout and markup feature. See it built at
-<https://lunarcommand.github.io/akceo/>. The same file is `examples/demo/deck.html`, which opens
-straight from disk too. Build it yourself with `akceo build examples/demo/deck.md`.
+`examples/demo/deck.md` uses every layout and markup feature, and it's the site at
+<https://akceo.ai/>. The same deck, built, is `examples/demo/deck.html`, which opens straight from
+disk too. Build it yourself with `akceo build examples/demo/deck.md`.
 
 ## For AI agents
 
@@ -100,6 +100,9 @@ akceo init           # points agents to it from AGENTS.md and CLAUDE.md in this 
 file if it doesn't exist. The section tells an agent to read the guide before it starts and to run
 `akceo check` after every edit. The rest of each file stays as it was, line endings included.
 Running `init` again changes nothing, and `--dry-run` shows what it would do.
+
+The guide for the latest release is also online, at <https://akceo.ai/llms-full.txt>.
+<https://akceo.ai/llms.txt> sums up akceo in a few lines and links to it.
 
 ### The Claude Code plugin
 
@@ -203,8 +206,8 @@ uv run pyright
 uv run pre-commit install   # optional: run these checks on every commit
 ```
 
-Releases are published to PyPI by pushing a version tag; [docs/RELEASING.md](docs/RELEASING.md)
-has the steps.
+Pushing a version tag publishes a release to PyPI and deploys akceo.ai;
+[docs/RELEASING.md](docs/RELEASING.md) has the steps.
 
 ## Branding
 

@@ -1,14 +1,15 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 publishes that version to PyPI and creates a GitHub Release whose
-# notes are the version's section of CHANGELOG.md. See docs/RELEASING.md.
+# Pushing a tag such as v0.1.0 publishes that version to PyPI, creates a GitHub Release whose
+# notes are the version's section of CHANGELOG.md, and deploys akceo.ai. See docs/RELEASING.md.
 on:
   push:
     tags:
       - 'v[0-9]*.[0-9]*.[0-9]*'
 
 # Read-only by default, so each job has to ask for more. publish needs id-token: write for PyPI's
-# trusted publishing, and release needs contents: write to create the GitHub Release.
+# trusted publishing, release needs contents: write to create the GitHub Release, and site needs
+# deployments: write to record its deploy.
 permissions:
   contents: read
 
@@ -150,3 +151,12 @@ jobs:
         with:
           body_path: notes.md
           files: dist/*
+
+  # After publish, so akceo.ai never shows a version that can't be installed yet.
+  site:
+    needs: publish
+    permissions:
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/site.yml
+    secrets: inherit

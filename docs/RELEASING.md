@@ -1,8 +1,8 @@
 # Releasing Akceo
 
 Pushing a version tag, such as `v0.1.0`, runs `.github/workflows/release.yml`. It tests the
-package, builds it, publishes it to PyPI as `akceo`, and creates a GitHub Release whose notes are
-that version's section of `CHANGELOG.md`.
+package, builds it, publishes it to PyPI as `akceo`, creates a GitHub Release whose notes are
+that version's section of `CHANGELOG.md`, and deploys the site, <https://akceo.ai/>.
 
 ## One-time setup
 
@@ -21,6 +21,11 @@ that version's section of `CHANGELOG.md`.
 
 2. **GitHub environment.** In the repository settings, create an environment named `pypi`. Adding
    yourself as a required reviewer is optional; it makes every publish wait for your approval.
+
+3. **Cloudflare Pages.** The site is the Cloudflare Pages project `akceo`, made with Direct
+   Upload, with `main` as its production branch and `akceo.ai` and `www.akceo.ai` as custom
+   domains. In the repository settings, add two secrets: `CF_API_TOKEN`, an API token that can
+   edit Cloudflare Pages, and `CF_ACCOUNT_ID`. `.github/workflows/site.yml` deploys with them.
 
 ## Release steps
 
@@ -66,11 +71,15 @@ that version's section of `CHANGELOG.md`.
    - builds the sdist and the wheel
    - publishes both to PyPI, waiting for approval if the `pypi` environment requires it
    - creates the GitHub Release with the changelog section as its notes and the files attached
+   - deploys akceo.ai from the tagged commit: the demo, the guide as `llms-full.txt`, and the
+     files in `site/`
 
 ## Checking a release
 
 - PyPI: <https://pypi.org/project/akceo/>
 - GitHub: the repository's Releases page
+- The site: <https://akceo.ai/> shows the demo, and <https://akceo.ai/llms-full.txt> names the
+  new version near the top
 - A clean install: `uv tool install akceo==0.2.0`, then `akceo --version` and a build of
   `examples/demo/deck.md`
 - The plugin: in a Claude Code session with the marketplace added from GitHub, run
@@ -99,6 +108,11 @@ again.
 
 **The publish step fails.** Check that the PyPI trusted publisher's owner, repository, workflow file
 and environment exactly match the values in the setup table, and that the `pypi` environment exists.
+
+**The site job fails.** The package is already on PyPI, so don't tag again. Fix the cause,
+often the `CF_API_TOKEN` or `CF_ACCOUNT_ID` secret, then re-run the failed job from the
+workflow run's page. To deploy a release to the site again later, run the Site workflow by hand
+and choose the release's tag.
 
 **A version was published with a mistake.** PyPI never lets a version number be used twice, even
 after deleting it. Fix the mistake and release the next patch version. If needed, yank the bad one
