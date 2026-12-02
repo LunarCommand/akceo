@@ -114,6 +114,9 @@ It prints the output file, its size and the slide count:
 wrote deck.html (12 KB, 7 slides)
 ```
 
+If the deck has warnings, it prints each one first and adds their count, as in
+`(12 KB, 7 slides, 2 warnings)`.
+
 If something is wrong, the build stops and says exactly where, instead of producing a broken
 deck:
 
@@ -146,7 +149,8 @@ Open `deck.html` in a browser.
 | Full screen | `F` |
 
 A thin progress bar runs along the bottom, with a slide counter in the corner. Selecting text
-doesn't change slides, so you can copy from a slide mid-talk.
+doesn't change slides, so you can copy from a slide mid-talk, and a click on a link follows the
+link without changing the slide.
 
 The address bar shows the current slide as `#N`. A link to `deck.html#4` opens slide 4, and a
 reload after a rebuild brings you back to the slide you were on.
@@ -181,8 +185,9 @@ sequenceDiagram
 
 ### Design goals
 
-- **Self-contained output.** The built page references no external file or URL. CSS,
-  JavaScript and images are all inside it.
+- **Self-contained output.** The built page loads nothing from outside it. CSS, JavaScript and
+  images are all inside it. Links out of the deck, and the deck's own address in its head tags,
+  name a URL but load nothing.
 - **Everything ships with it.** Two runtime dependencies: Pillow, for shrinking images, and
   mini-racer, a V8 engine that runs Mermaid's parser to check diagrams. A copy of Mermaid is
   vendored in `assets/vendor/mermaid/`. Nothing needs installing outside Python. The page uses
@@ -210,6 +215,7 @@ flowchart TD
     render --> images["images.py<br/>data_uri()"]
     render --> dimages["diagram_images.py<br/>inline()"]
     dimages --> images
+    dimages --> parse
     dimages --> shape["shape_data.py<br/>blocks()"]
     render --> mermaid["mermaid.py<br/>Checker, config(), notice(), packed()"]
     dimages --> mermaid
@@ -229,7 +235,7 @@ flowchart TD
 
 | Module | Job |
 | --- | --- |
-| `cli.py` | Parses arguments, runs a command, writes the output, turns `DeckError` into a message and exit code 1. `check` runs the build and writes nothing, and `check --json` prints what `report.py` returns. Both `check` and `build` print the deck's warnings from `lint.py`. `docs` prints the guide for agents, and `init` points to it from a folder's `AGENTS.md` and `CLAUDE.md`. |
+| `cli.py` | Parses arguments, runs a command, writes the output, turns `DeckError` into a message and exit code 1, and Ctrl-C into exit code 130. `check` runs the build and writes nothing, and `check --json` prints what `report.py` returns, an error included. Both `check` and `build` print the deck's warnings from `lint.py`. `docs` prints the guide for agents, and `init` points to it from a folder's `AGENTS.md` and `CLAUDE.md`. |
 | `report.py` | Runs the checks and returns the result as data, with the error's code and where it is, or the warnings: what `check --json` prints |
 | `lint.py` | Gives the warnings for a parsed deck: what builds but probably isn't what the author meant. The parser finds the stray lines, such as Markdown akceo doesn't read, and keeps them on each slide, so a layout error that one causes can give the reason too; `lint.py` adds the warnings about whole slides |
 | `render.py` | Runs the build: loads the deck and theme, embeds images, checks diagrams, renders each slide, fills the page template |
@@ -240,7 +246,7 @@ flowchart TD
 | `shape_data.py` | Reads the `@{…}` shape data in a diagram the way Mermaid does, keeping where each value is, so the inlining can replace a value in place and the check can name its line |
 | `mermaid.py` | Checks each `.mmd` diagram with Mermaid's parser in V8 and reports each node's image as Mermaid reads it, builds the theme's Mermaid config, and packs the vendored script for the page, with its license notices |
 | `files.py` | Checks for and reads user files, turning read and decode failures into `DeckError` |
-| `errors.py` | `DeckError`, the one exception type the CLI reports to the user. It carries a code from `CODES` and the places it's about, from the outside in, such as a slide and then a line in that slide's diagram |
+| `errors.py` | `DeckError`, the one exception type the CLI reports to the user. It carries a code from `CODES` and the places it's about, from the outside in, such as a slide and then a line in that slide's diagram. The warnings' codes, `WARNING_CODES`, live here too |
 
 ### The build pipeline
 
@@ -253,6 +259,7 @@ sequenceDiagram
     participant I as images.data_uri
     participant D as diagram_images.inline
     participant M as mermaid.Checker
+    participant L as lint.find
     CLI->>R: deck path, optional --theme
     R->>P: read and parse deck.md
     P-->>R: Deck (config + slides)
@@ -275,8 +282,10 @@ sequenceDiagram
     end
     Note over R: a slide with no image: line gets a dashed placeholder instead
     R->>R: render slides, fill page.html, add Mermaid if a slide has a diagram
-    R-->>CLI: HTML, slide count
-    CLI->>CLI: write deck.html, print summary
+    R-->>CLI: HTML, the parsed Deck
+    CLI->>L: the parsed Deck
+    L-->>CLI: warnings
+    CLI->>CLI: write deck.html, print the warnings, then the summary
 ```
 
 ### Parsing
@@ -314,13 +323,17 @@ classDiagram
         path: Path
         config: dict
         slides: tuple~Slide~
+        config_lines: dict
         title()
+        framed(slide)
+        has_links()
     }
     class Slide {
         number: int
         line: int
         meta: dict
         blocks: tuple~Block~
+        stray: dict
         layout()
         first(kind)
         flag(key)
@@ -344,10 +357,14 @@ text goes through `inline()` in a fixed order. This order is why markup inside b
 literal and why raw HTML is always escaped:
 
 1. Set aside `` `code` `` spans, so nothing else touches them.
-2. Escape HTML (`&`, `<`, `>`).
-3. Apply `***strong***`, `**bold**`, `==accent==` and `((dim))`.
-4. Put the code spans back, escaped.
-5. Turn hard line breaks into `<br>`.
+2. Set aside `[text](url)` links.
+3. Escape HTML (`&`, `<`, `>`).
+4. Apply `***strong***`, `**bold**`, `==accent==` and `((dim))`.
+5. Put the code spans back, escaped.
+6. Put each link back as an `<a>`, its text marked up on its own, so no mark runs across a
+   link's edge. A link out of the deck gets `target="_blank" rel="noopener noreferrer"`; a link
+   to a slide doesn't.
+7. Turn hard line breaks into `<br>`.
 
 The page comes from `assets/page.html`, which has six placeholders filled in one pass: title,
 head tags, styles, slides, script and diagram scripts. The head tags come from the
@@ -479,7 +496,9 @@ theme brand.css doesn't set: --figure-bg
 ```
 
 `cli.main` catches `DeckError`, prints `akceo: <message>` to stderr and exits with code 1.
-Anything else is a bug in Akceo, and it shows a normal Python traceback.
+`check --json` puts the error in the JSON it prints instead, and also exits with code 1. Ctrl-C
+prints `akceo: interrupted` and exits with code 130. Anything else is a bug in Akceo, and it
+shows a normal Python traceback.
 
 ### The page at runtime
 
