@@ -27,9 +27,11 @@ jobs:
     permissions:
       contents: read
       deployments: write  # the GitHub deployment that links a commit or PR to its deploy
-    # Deploys to akceo.ai wait their turn; a newer push to a PR replaces its preview.
+    # GitHub drops a group's pending job when another arrives, so only deploys to akceo.ai share
+    # the site group, and a preview can't drop a release's deploy. A newer push to a PR replaces
+    # its preview.
     concurrency:
-      group: ${{ github.event_name == 'pull_request' && format('site-pr-{0}', github.event.pull_request.number) || 'site' }}
+      group: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && 'site' || format('site-{0}', github.ref) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     env:
       # Cloudflare deploys the branch named main to akceo.ai, and any other name to a preview.
