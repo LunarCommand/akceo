@@ -1,0 +1,20 @@
+# akceo
+
+> akceo turns one Markdown file into a slide deck in one HTML file. The page loads nothing from
+> outside, so it opens in any browser, offline, or as an email attachment. It's built for AI
+> agents to write: a guide to the format, a check that names the line that's wrong, and error
+> codes that never change.
+
+Install it with `uv tool install akceo` or `pipx install akceo`. Read the guide before writing a
+deck. Run `akceo check deck.md` after every edit until it prints `ok`, then `akceo build deck.md`
+to write `deck.html`.
+
+## Docs
+
+- [The guide](https://akceo.ai/llms-full.txt): the deck format, the commands, deck recipes and a worked example. It's what `akceo docs --print` prints for the latest release.
+
+## Optional
+
+- [Source and README](https://github.com/LunarCommand/akceo)
+- [Claude Code plugin](https://github.com/LunarCommand/akceo#the-claude-code-plugin): a skill that writes a deck with you, from a brief to the built page
+- [Changelog](https://github.com/LunarCommand/akceo/blob/main/CHANGELOG.md)

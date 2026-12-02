@@ -36,7 +36,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/LunarCommand/akceo"
-Demo = "https://lunarcommand.github.io/akceo/"
+Homepage = "https://akceo.ai/"
 Documentation = "https://github.com/LunarCommand/akceo/blob/main/docs/syntax.md"
 Changelog = "https://github.com/LunarCommand/akceo/blob/main/CHANGELOG.md"
 Issues = "https://github.com/LunarCommand/akceo/issues"
@@ -64,6 +64,7 @@ include = [
     "/docs",
     "/examples",
     "/scripts",
+    "/site",
     "/plugin",
     "/.claude-plugin",
     "/CHANGELOG.md",

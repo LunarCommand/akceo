@@ -41,6 +41,10 @@ dependencies are Pillow (images) and mini-racer (V8, to check Mermaid diagrams a
   layout and shows every feature along the way. With it are its speaker notes and `deck.html`,
   the deck built. The end-to-end test builds the deck, and the guide includes it as the worked
   example.
+- `site/`: the files akceo.ai serves besides the deck and the guide: `llms.txt`, `robots.txt`,
+  `404.html` and `_headers` (Cloudflare Pages' file of response headers).
+  `scripts/build_site.py` puts the site together, and a test checks that every link to akceo.ai
+  in the repository lands on one of its files.
 - `docs/`: `agent/` (the guide's own parts: what akceo is and the commands, and deck recipes),
   `syntax.md` (format reference), `speaker-notes.md` (notes setup), `how-it-works.md`
   (design, with Mermaid diagrams), `branding.md`, `RELEASING.md` (how a tag becomes a PyPI
@@ -50,8 +54,9 @@ dependencies are Pillow (images) and mini-racer (V8, to check Mermaid diagrams a
   repository its marketplace. The skill gives the order of work and leaves the format to the
   guide, so it never repeats `docs/syntax.md`. `claude plugin validate .` checks both files.
 - `.github/workflows/`: `ci.yml` (checks on every push and PR), `release.yml` (a `v*.*.*` tag
-  publishes to PyPI and creates the GitHub Release) and `pages.yml` (publishes the built demo to
-  <https://lunarcommand.github.io/akceo/> when it changes on main).
+  publishes to PyPI, creates the GitHub Release, and calls `site.yml` after the publish), `site.yml` (deploys
+  akceo.ai to Cloudflare Pages; a PR that changes the site gets a preview) and `pages.yml` (run by
+  hand: GitHub Pages sends the old address, <https://lunarcommand.github.io/akceo/>, to akceo.ai).
 
 ## Commands
 
@@ -63,6 +68,7 @@ uv run pyright
 uv run akceo build examples/demo/deck.md
 uv run akceo check examples/demo/deck.md
 uv run python scripts/build_guide.py
+uv run python scripts/build_site.py OUT   # akceo.ai, in a new folder
 ```
 
 ## Rules

@@ -1,21 +1,15 @@
-name: Demo
+name: Redirect
 
-# Publishes the built demo, examples/demo/deck.html, to GitHub Pages at
-# https://lunarcommand.github.io/akceo/. A test keeps that file matching a fresh build of
-# examples/demo/deck.md, so this only copies it.
+# GitHub Pages, at https://lunarcommand.github.io/akceo/, sends visitors on to https://akceo.ai/
+# and keeps the slide number, so #7 still opens slide 7. The 0.2.x PyPI page links here. Run it
+# by hand once akceo.ai is up. GitHub Pages keeps serving the page after that.
 on:
-  push:
-    branches: [main]
-    paths:
-      - examples/demo/deck.html
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 # Read-only by default. deploy needs pages: write and id-token: write to publish.
 permissions:
   contents: read
 
-# One deployment at a time. A newer push waits rather than cancelling one that's halfway through.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -24,18 +18,31 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - name: Stage the demo as the site's index
-        run: mkdir _site && cp examples/demo/deck.html _site/index.html
+      # The meta refresh can't keep the #7, so it runs only in a browser without JavaScript.
+      - name: Write the redirect page
+        run: |
+          mkdir _site
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>akceo is now at akceo.ai</title>
+          <link rel="canonical" href="https://akceo.ai/">
+          <script>location.replace("https://akceo.ai/" + location.hash)</script>
+          <noscript><meta http-equiv="refresh" content="0; url=https://akceo.ai/"></noscript>
+          </head>
+          <body>
+          <p>akceo is now at <a href="https://akceo.ai/">akceo.ai</a>.</p>
+          </body>
+          </html>
+          EOF
 
       - name: Upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0

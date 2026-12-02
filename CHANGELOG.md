@@ -45,6 +45,9 @@ All notable changes to this project are documented here. The format follows
 - A Claude Code plugin, from this repository: `/plugin marketplace add LunarCommand/akceo`, then
   `/plugin install akceo@akceo`. Its skill, `/akceo:deck`, asks for a brief, has you approve an
   outline, writes the deck, runs `akceo check` until it passes, and builds the page.
+- The guide for agents is online at <https://akceo.ai/llms-full.txt>, the same text that
+  `akceo docs --print` prints for the latest release. <https://akceo.ai/llms.txt> sums up akceo
+  and links to it.
 
 ### Changed
 
@@ -57,6 +60,8 @@ All notable changes to this project are documented here. The format follows
   you, which use every layout and show the features along the way, such as a cropped
   screenshot, a diagram with a screenshot inside it, and links to slides. Its speaker notes
   are rewritten to match, and the guide's worked example includes both of its diagrams.
+- The demo deck is online at <https://akceo.ai/>, updated with each release. The old address,
+  lunarcommand.github.io/akceo, sends visitors there, to the same slide.
 
 ### Fixed
 

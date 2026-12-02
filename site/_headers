@@ -1,0 +1,13 @@
+# Only akceo.ai belongs in search results, not the pages.dev addresses of the same deployments.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# So a tool running in a browser on another site can fetch them.
+/llms.txt
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *
