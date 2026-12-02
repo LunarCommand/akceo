@@ -35,7 +35,8 @@ that version's section of `CHANGELOG.md`, and deploys the site, <https://akceo.a
 
 2. **Check the docs.** For each change in the release, search the docs for the old wording, file
    names and option descriptions, and update them: `README.md`, `docs/syntax.md`,
-   `docs/how-it-works.md`, `docs/speaker-notes.md` and the `--help` text in `src/akceo/cli.py`.
+   `docs/how-it-works.md`, `docs/speaker-notes.md`, `docs/agent/`, the plugin's skill
+   (`plugin/skills/deck/SKILL.md`), `CLAUDE.md` and the `--help` text in `src/akceo/cli.py`.
 
 3. **Set the version and date**, on a branch, in one commit:
    - `pyproject.toml`: `version = "0.2.0"`. `akceo --version` reads it from the installed

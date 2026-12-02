@@ -341,7 +341,7 @@ reading the message. A code is never renamed or reused.
 | --- | --- |
 | `file-not-found` | The deck, a theme, an image, the icon or a diagram doesn't exist |
 | `file-unreadable` | A file exists but can't be read, such as when permission is denied |
-| `file-not-utf8` | The deck, a theme or a diagram isn't UTF-8 text |
+| `file-not-utf8` | The deck, a theme, a diagram, or a file `akceo init` reads isn't UTF-8 text |
 | `file-unwritable` | The built page, the viewer or a file `akceo init` writes can't be written |
 | `deck-control-character` | The deck has a control character in it |
 | `deck-no-slides` | The deck has no slides |

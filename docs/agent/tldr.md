@@ -52,7 +52,7 @@ Each error and each warning has:
 | `message` | What's wrong, without the file and line |
 | `file`, `line`, `slide` | Where the problem is, usually in the deck. Each is `null` when it doesn't apply |
 | `in` | The file and line inside another file the slide uses, such as its diagram, or `null` |
-| `text` | The line `akceo check` prints |
+| `text` | The line `akceo check` prints, without its leading `akceo: ` |
 
 Fields may be added later, but none is renamed or removed. A mistake in the command itself, such
 as an unknown option, exits 2 and prints how to use the command, not JSON.
