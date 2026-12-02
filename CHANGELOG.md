@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 
 - Links: `[text](url)` in any slide text. A link goes to an `https:`, `http:` or `mailto:`
